@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function self(uid) { return signedIn() && request.auth.uid == uid; }
+    function admin() {
+      return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    function activeStudent(uid) {
+      return exists(/databases/$(database)/documents/users/$(uid))
+        && get(/databases/$(database)/documents/users/$(uid)).data.role == 'student'
+        && get(/databases/$(database)/documents/users/$(uid)).data.active == true;
+    }
+    match /users/{uid} {
+      allow read: if self(uid) || admin();
+      // Profile creation and all administrative changes are privileged console/admin writes.
+      allow create: if admin() && request.resource.data.uid == uid && request.resource.data.role == 'student';
+      allow update: if admin() && request.resource.data.uid == resource.data.uid
+        && request.resource.data.role == resource.data.role;
+      allow delete: if false;
+    }
+    match /attendance/{id} {
+      allow read: if admin() || (signedIn() && resource.data.studentUid == request.auth.uid);
+      allow create: if signedIn() && activeStudent(request.auth.uid)
+        && request.resource.data.keys().hasOnly(['studentUid','dateKey','checkInAt','checkOutAt','durationMinutes','status','checkInLocation','checkOutLocation','createdAt','updatedAt'])
+        && request.resource.data.studentUid == request.auth.uid
+        && request.resource.data.status == 'active'
+        && request.resource.data.checkInAt == request.time
+        && request.resource.data.checkOutAt == null
+        && request.resource.data.durationMinutes == null
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if admin() || (signedIn() && resource.data.studentUid == request.auth.uid
+        && resource.data.status == 'active' && activeStudent(request.auth.uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['checkOutAt','durationMinutes','checkOutLocation','status','updatedAt'])
+        && request.resource.data.checkInAt == resource.data.checkInAt
+        && request.resource.data.checkOutAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && request.resource.data.status == 'complete'
+        && request.resource.data.durationMinutes >= int((request.time - resource.data.checkInAt).seconds() / 60) - 1
+        && request.resource.data.durationMinutes <= int((request.time - resource.data.checkInAt).seconds() / 60) + 1);
+      allow delete: if false;
+    }
+    match /settings/{id} { allow read: if signedIn(); allow write: if admin(); }
+    match /auditLogs/{id} { allow read: if admin(); allow create: if admin()
+      && request.resource.data.adminUid == request.auth.uid
+      && request.resource.data.reason is string && request.resource.data.reason.size() > 0
+      && request.resource.data.createdAt == request.time;
+      allow update, delete: if false; }
+  }
+}
