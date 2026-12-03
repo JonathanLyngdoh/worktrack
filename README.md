@@ -1,8 +1,8 @@
-# NEAU WorkTrack
+# WorkTrack
 
-**Student Work Hours Management System** for North East Adventist University (NEAU).
+**Student & Employee Work Hours Management System for Private Educational Institutions.**
 
-NEAU WorkTrack is a React, TypeScript and Vite single-page application backed by Firebase Authentication and Cloud Firestore. It is designed for the Firebase Spark (free) plan and Firebase Hosting. It uses no Cloud Functions, Cloud Storage, paid APIs, image hosting, or billing-dependent backend services.
+WorkTrack is a React, TypeScript and Vite single-page application backed by Firebase Authentication and Cloud Firestore. It is designed for the Firebase Spark (free) plan and Firebase Hosting. It uses no Cloud Functions, Cloud Storage, paid APIs, image hosting, or billing-dependent backend services.
 
 ## Features
 
@@ -84,7 +84,7 @@ Role checks read the `users/{uid}` document. Administrators may read and manage 
    firebase deploy --only hosting
    ```
 
-   `firebase.json` serves the `dist` directory and rewrites app routes to `index.html`. It also declares a Hosting target named `neau-worktrack`. If you are deploying to a single default Hosting site, either configure that target with `firebase target:apply hosting neau-worktrack YOUR_SITE_ID` or remove the `"target"` field from `firebase.json`. Do not deploy to a shared project until you have confirmed which Hosting site will receive the build.
+   `firebase.json` serves the `dist` directory and rewrites app routes to `index.html`. It also declares a Hosting target. If you are deploying to a single default Hosting site, either configure the target declared in `firebase.json` with `firebase target:apply hosting TARGET_NAME YOUR_SITE_ID` or remove the `"target"` field from `firebase.json`. Do not deploy to a shared project until you have confirmed which Hosting site will receive the build.
 
 ## Required environment variables
 
@@ -159,9 +159,9 @@ The app reads this profile on sign-in. The `admin()` Firestore rule checks this 
 
 Authentication account creation is deliberately separate from profile creation:
 
-1. In Firebase Console → Authentication → Users, add a user with Email/Password and share the initial password through the university's normal secure process.
+1. In Firebase Console → Authentication → Users, add a user with Email/Password and share the initial password through the institution's normal secure process.
 2. Copy that user's UID.
-3. Sign in to NEAU WorkTrack as an administrator → Students → Add student profile.
+3. Sign in to WorkTrack as an administrator → Students → Add student profile.
 4. Enter the UID, full name, student ID, email and department. The profile is linked to the auth account by UID.
 
 Student deactivation preserves attendance history and blocks new sessions in both the app and the Firestore rules.
@@ -180,7 +180,7 @@ Check-in and check-out require a secure browser context (`localhost` or HTTPS) a
 
 ## Monthly reports and printing
 
-Admin → Reports supports month, department and individual student filters. Choose **Summary** for the all-student aggregate or select an individual and choose **Individual** for the daily timesheet. **Print / Save PDF** opens the browser print dialog; choose "Save as PDF." No PDF is uploaded or stored. The print stylesheet formats the report for A4 portrait and shows the university name and NEAU WorkTrack heading.
+Admin → Reports supports month, department and individual student filters. Choose **Summary** for the all-student aggregate or select an individual and choose **Individual** for the daily timesheet. **Print / Save PDF** opens the browser print dialog; choose "Save as PDF." No PDF is uploaded or stored. The print stylesheet formats the report for A4 portrait and shows the institution name and WorkTrack heading.
 
 ## Known limitations and security considerations
 
